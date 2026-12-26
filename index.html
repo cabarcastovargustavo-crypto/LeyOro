@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Leyes de Oro</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --text: #1f1f1c;
+      --muted: #6b685f;
+      --gold: #c69a2e;
+      --gold-dark: #9f781c;
+      --gold-soft: #f7eed6;
+      --border: #e5dfd2;
+      --danger: #b42318;
+      --danger-soft: #fee4e2;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d8b24d, #a57c1b);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(165, 124, 27, 0.25);
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      margin-left: auto;
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(198, 154, 46, 0.16);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #cfa437, #a87f1e);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-clear {
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .summary {
+      background: var(--gold-soft);
+      border: 1px solid #ead8a6;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .summary.show {
+      display: block;
+    }
+
+    .summary-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--gold-dark);
+      margin-bottom: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+
+    .stat .val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .item-info {
+      min-width: 0;
+    }
+
+    .item-vendor {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ley-pill {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 9px;
+    }
+
+    .btn-del {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 18px 8px;
+    }
+
+    .utils {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-sec {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #f3c6c2;
+      background: #fff8f7;
+    }
+
+    @media (max-width: 440px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .utils {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Au</div>
+      <div>
+        <h1>Registro de Leyes de Oro</h1>
+        <p>Control rápido por vendedor · Sin internet</p>
+      </div>
+      <span class="badge" id="countBadge">0 registros</span>
+    </header>
+
+    <section class="card">
+      <h2>Nueva compra</h2>
+      <form id="formRegistro">
+        <div class="field">
+          <label for="vendedor">Vendedor / Origen *</label>
+          <input type="text" id="vendedor" list="listaVendedores" placeholder="Ej. Juan Pérez, Vereda La Mina" required />
+          <datalist id="listaVendedores"></datalist>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="ley">Ley (decimal) *</label>
+            <input type="number" id="ley" step="0.001" min="0.001" max="1" placeholder="0.700" required />
+          </div>
+          <div class="field">
+            <label for="gramos">Gramos (opcional)</label>
+            <input type="number" id="gramos" step="0.001" min="0" placeholder="Ej. 1.500" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" required />
+          </div>
+          <div class="field">
+            <label for="nota">Nota corta (opcional)</label>
+            <input type="text" id="nota" placeholder="Ej. cadena, oro lavado" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar registro</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Buscar e historial</h2>
+      <div class="search-box">
+        <input type="text" id="buscar" placeholder="Buscar vendedor o nota..." />
+        <button type="button" class="btn-clear" id="btnLimpiarBuscar" title="Limpiar">×</button>
+      </div>
+
+      <div class="summary" id="resumenBox">
+        <div class="summary-title" id="resumenTitulo">Resumen</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="val" id="statUltima">0.000</div>
+            <div class="lbl">Última ley</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="statPromedio">0.000</div>
+            <div class="lbl">Promedio</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="statRango">0.000</div>
+            <div class="lbl">Mín - Máx</div>
+          </div>
+          <div class="stat">
+            <div class="val" id="statTotal">0</div>
+            <div class="lbl">Registros</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="list" id="listaRegistros"></div>
+    </section>
+
+    <section class="card">
+      <h2>Respaldo y datos</h2>
+      <div class="utils">
+        <button type="button" class="btn-sec" id="btnCSV">Exportar CSV (Excel)</button>
+        <button type="button" class="btn-sec" id="btnExportJSON">Descargar respaldo JSON</button>
+        <button type="button" class="btn-sec" id="btnImportJSON">Importar respaldo JSON</button>
+        <button type="button" class="btn-sec btn-danger" id="btnBorrarTodo">Borrar todo</button>
+      </div>
+      <input type="file" id="inputJSON" accept=".json,application/json" style="display:none" />
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "registro_leyes_oro_v1";
+    let registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const form = document.getElementById("formRegistro");
+    const elVendedor = document.getElementById("vendedor");
+    const elLey = document.getElementById("ley");
+    const elGramos = document.getElementById("gramos");
+    const elFecha = document.getElementById("fecha");
+    const elNota = document.getElementById("nota");
+    const elBuscar = document.getElementById("buscar");
+    const elLista = document.getElementById("listaRegistros");
+    const elDatalist = document.getElementById("listaVendedores");
+    const elCount = document.getElementById("countBadge");
+    const elResumen = document.getElementById("resumenBox");
+
+    function hoyISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    elFecha.value = hoyISO();
+
+    function guardar() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    }
+
+    function actualizarVendedores() {
+      const unicos = [...new Set(registros.map(r => r.vendedor.trim()))].sort();
+      elDatalist.innerHTML = unicos.map(v => `<option value="${v.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
+    function formatearFecha(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function render() {
+      elCount.textContent = `${registros.length} ${registros.length === 1 ? "registro" : "registros"}`;
+      actualizarVendedores();
+
+      const q = elBuscar.value.trim().toLowerCase();
+      const filtrados = registros
+        .filter(r => {
+          if (!q) return true;
+          return r.vendedor.toLowerCase().includes(q) || (r.nota || "").toLowerCase().includes(q);
+        })
+        .sort((a, b) => (b.fecha + b.id).localeCompare(a.fecha + a.id));
+
+      if (q && filtrados.length > 0) {
+        const leyes = filtrados.map(r => Number(r.ley));
+        const ultima = leyes[0];
+        const prom = leyes.reduce((a, b) => a + b, 0) / leyes.length;
+        const min = Math.min(...leyes);
+        const max = Math.max(...leyes);
+
+        document.getElementById("resumenTitulo").textContent = `Resumen para "${elBuscar.value.trim()}"`;
+        document.getElementById("statUltima").textContent = ultima.toFixed(3);
+        document.getElementById("statPromedio").textContent = prom.toFixed(3);
+        document.getElementById("statRango").textContent = `${min.toFixed(3)} - ${max.toFixed(3)}`;
+        document.getElementById("statTotal").textContent = filtrados.length;
+        elResumen.classList.add("show");
+      } else {
+        elResumen.classList.remove("show");
+      }
+
+      if (filtrados.length === 0) {
+        elLista.innerHTML = `<div class="empty">${q ? "No hay coincidencias para tu búsqueda." : "Aún no tienes registros guardados."}</div>`;
+        return;
+      }
+
+      elLista.innerHTML = filtrados.map(r => {
+        const extras = [formatearFecha(r.fecha)];
+        if (r.gramos) extras.push(`${Number(r.gramos).toFixed(3)} g`);
+        if (r.nota) extras.push(r.nota);
+        return `
+          <div class="item">
+            <div class="item-info">
+              <div class="item-vendor">${escapeHTML(r.vendedor)}</div>
+              <div class="item-meta">${escapeHTML(extras.join(" · "))}</div>
+            </div>
+            <div class="item-right">
+              <span class="ley-pill">${Number(r.ley).toFixed(3)}</span>
+              <button type="button" class="btn-del" onclick="eliminarRegistro('${r.id}')" title="Eliminar">×</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    window.eliminarRegistro = function(id) {
+      if (!confirm("¿Eliminar este registro?")) return;
+      registros = registros.filter(r => r.id !== id);
+      guardar();
+      render();
+    };
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const vendedor = elVendedor.value.trim();
+      const ley = parseFloat(elLey.value);
+      if (!vendedor || isNaN(ley) || ley <= 0 || ley > 1) {
+        alert("Ingresa un vendedor y una ley decimal válida (entre 0.001 y 1.000).");
+        return;
+      }
+
+      registros.push({
+        id: String(Date.now()),
+        vendedor,
+        ley,
+        gramos: elGramos.value ? parseFloat(elGramos.value) : null,
+        fecha: elFecha.value || hoyISO(),
+        nota: elNota.value.trim()
+      });
+
+      guardar();
+      elLey.value = "";
+      elGramos.value = "";
+      elNota.value = "";
+      elFecha.value = hoyISO();
+      render();
+    });
+
+    elBuscar.addEventListener("input", render);
+    document.getElementById("btnLimpiarBuscar").addEventListener("click", () => {
+      elBuscar.value = "";
+      render();
+    });
+
+    function descargarArchivo(nombre, contenido, tipo) {
+      const blob = new Blob([contenido], { type: tipo });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nombre;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btnCSV").addEventListener("click", () => {
+      if (registros.length === 0) return alert("No hay datos para exportar.");
+      const encabezados = ["Fecha", "Vendedor", "Ley", "Gramos", "Nota"];
+      const filas = registros.map(r => [
+        r.fecha,
+        `"${r.vendedor.replace(/"/g, '""')}"`,
+        Number(r.ley).toFixed(3),
+        r.gramos !== null ? Number(r.gramos).toFixed(3) : "",
+        `"${(r.nota || "").replace(/"/g, '""')}"`
+      ].join(","));
+      descargarArchivo("registro_leyes_oro.csv", [encabezados.join(","), ...filas].join("\n"), "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btnExportJSON").addEventListener("click", () => {
+      descargarArchivo(`respaldo_leyes_oro_${hoyISO()}.json`, JSON.stringify(registros, null, 2), "application/json");
+    });
+
+    document.getElementById("btnImportJSON").addEventListener("click", () => {
+      document.getElementById("inputJSON").click();
+    });
+
+    document.getElementById("inputJSON").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data)) throw new Error("Formato inválido");
+          registros = data;
+          guardar();
+          render();
+          alert("Respaldo cargado correctamente.");
+        } catch (err) {
+          alert("El archivo JSON no es válido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnBorrarTodo").addEventListener("click", () => {
+      if (!registros.length) return;
+      if (confirm("¿Seguro que deseas borrar TODOS los registros? Esta acción no se puede deshacer.")) {
+        registros = [];
+        guardar();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
